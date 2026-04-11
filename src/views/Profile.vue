@@ -274,9 +274,6 @@
     </template>
   </div>
 
-  <div class="fixed bottom-16 left-0 right-0 bg-transparent px-4 py-3">
-    <p class="text-xs text-center text-gray-400">图书商城 v1.0.0</p>
-  </div>
 </template>
 
 <script setup>
