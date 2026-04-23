@@ -15,7 +15,7 @@
         </div>
         <div @click="toggleFavorite" class="p-2">
           <svg class="w-7 h-7" :class="isFavorite ? 'text-red-500' : 'text-white'" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
           </svg>
         </div>
       </div>
@@ -177,7 +177,7 @@
               <span class="text-sm text-yellow-500">{{ averageRating.toFixed(1) }}</span>
             </div>
           </div>
-          <span class="text-xs text-gray-400">{{ book?.reviews?.length || 0 }}条评价</span>
+          <span class="text-xs text-gray-400">{{ reviewsCount }}条评价</span>
         </div>
         
         <!-- 评价统计 -->
@@ -313,7 +313,7 @@
 
     <!-- 全部评价弹窗 -->
     <div v-if="showAllReviews" class="fixed inset-0 bg-black/50 z-100" @click.self="showAllReviews = false">
-      <div class="fixed bottom-0 left-0 right-0 bg-white rounded-t-2xl max-h-[80vh] overflow-y-auto">
+      <div class="fixed bottom-0 left-0 right-0 bg-white rounded-t-2xl max-h-[80vh] overflow-y-auto z-100">
         <div class="sticky top-0 bg-white px-4 py-3 border-b flex items-center justify-between">
           <span class="text-lg font-bold">全部评价</span>
           <button @click="showAllReviews = false">
@@ -323,7 +323,7 @@
           </button>
         </div>
         <div class="p-4 space-y-4">
-          <div v-for="(review, index) in (book?.reviews || [])" :key="index" class="pb-3 border-b last:border-0">
+          <div v-for="(review, index) in allReviews" :key="index" class="pb-3 border-b last:border-0">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
                 <div class="w-8 h-8 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center text-sm text-white">{{ review.user.charAt(0) }}</div>
@@ -354,7 +354,7 @@
 
     <!-- 添加评价弹窗 -->
     <div v-if="showAddReview" class="fixed inset-0 bg-black/50 z-100" @click.self="showAddReview = false">
-      <div class="fixed bottom-0 left-0 right-0 bg-white rounded-t-2xl max-h-[80vh] overflow-y-auto">
+      <div class="fixed bottom-0 left-0 right-0 bg-white rounded-t-2xl max-h-[80vh] overflow-y-auto z-100">
         <div class="sticky top-0 bg-white px-4 py-3 border-b flex items-center justify-between">
           <span class="text-lg font-bold">添加评价</span>
           <button @click="showAddReview = false">
@@ -415,11 +415,13 @@ import { useRoute, useRouter } from 'vue-router'
 import { getBookById, categories } from '../data/books'
 import { useCartStore } from '../stores/cart'
 import { useFavoritesStore } from '../stores/favorites'
+import { useReviewsStore } from '../stores/reviews'
 
 const route = useRoute()
 const router = useRouter()
 const cartStore = useCartStore()
 const favoritesStore = useFavoritesStore()
+const reviewsStore = useReviewsStore()
 
 const book = ref(null)
 const showDescription = ref(true)
@@ -447,16 +449,26 @@ const bookImages = computed(() => {
   ]
 })
 
+// 合并原始评价和新增评价
+const allReviews = computed(() => {
+  if (!book.value) return []
+  const originalReviews = book.value.reviews || []
+  const newReviews = reviewsStore.getBookReviews(book.value.id)
+  return [...newReviews, ...originalReviews]
+})
+
+const reviewsCount = computed(() => allReviews.value.length)
+
 const averageRating = computed(() => {
-  if (!book.value?.reviews || book.value.reviews.length === 0) return 0
-  const total = book.value.reviews.reduce((sum, review) => sum + review.rating, 0)
-  return total / book.value.reviews.length
+  if (allReviews.value.length === 0) return 0
+  const total = allReviews.value.reduce((sum, review) => sum + review.rating, 0)
+  return total / allReviews.value.length
 })
 
 const goodRatingRate = computed(() => {
-  if (!book.value?.reviews || book.value.reviews.length === 0) return 0
-  const goodCount = book.value.reviews.filter(review => review.rating >= 4).length
-  return Math.round((goodCount / book.value.reviews.length) * 100)
+  if (allReviews.value.length === 0) return 0
+  const goodCount = allReviews.value.filter(review => review.rating >= 4).length
+  return Math.round((goodCount / allReviews.value.length) * 100)
 })
 
 const recommendBooks = computed(() => {
@@ -524,6 +536,29 @@ const handleBuyNow = () => {
     cartStore.addToCart(book.value, quantity.value)
     router.push('/checkout')
   }
+}
+
+const submitReview = () => {
+  if (!book.value || !newReview.value.content.trim()) {
+    showToastMessage('请输入评价内容')
+    return
+  }
+  
+  const review = {
+    rating: newReview.value.rating,
+    content: newReview.value.content.trim()
+  }
+  
+  reviewsStore.addReview(book.value.id, review)
+  
+  // 重置表单
+  newReview.value.rating = 5
+  newReview.value.content = ''
+  
+  // 关闭弹窗
+  showAddReview.value = false
+  
+  showToastMessage('评价提交成功')
 }
 
 const startSlideTimer = () => {

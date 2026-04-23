@@ -66,6 +66,21 @@ const routes = [
     path: '/order/:id',
     name: 'OrderDetail',
     component: () => import('../views/OrderDetail.vue')
+  },
+  {
+    path: '/select-address',
+    name: 'SelectAddress',
+    component: () => import('../views/SelectAddress.vue')
+  },
+  {
+    path: '/add-address',
+    name: 'AddAddress',
+    component: () => import('../views/AddAddress.vue')
+  },
+  {
+    path: '/select-coupon',
+    name: 'SelectCoupon',
+    component: () => import('../views/SelectCoupon.vue')
   }
 ]
 

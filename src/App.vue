@@ -5,7 +5,7 @@
         <component :is="Component" />
       </transition>
     </router-view>
-    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-50 safe-area-bottom">
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-40 safe-area-bottom">
       <div class="flex justify-around items-center h-14">
         <router-link 
           v-for="item in navItems" 

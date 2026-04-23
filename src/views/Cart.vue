@@ -66,7 +66,7 @@
         </div>
       </div>
 
-      <div class="fixed bottom-14 left-0 right-0 bg-white border-t px-4 py-3 flex items-center justify-between z-40" style="padding-bottom: calc(3rem + env(safe-area-inset-bottom));">
+      <div class="fixed bottom-14 left-0 right-0 bg-white border-t px-4 py-3 flex items-center justify-between z-30" style="padding-bottom: calc(3rem + env(safe-area-inset-bottom));">
         <div>
           <div class="flex items-center gap-1">
             <span class="text-sm text-gray-500">合计:</span>

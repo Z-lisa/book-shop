@@ -1,7 +1,7 @@
 <template>
   <transition name="fade">
-    <div v-if="show" class="fixed inset-0 bg-black/50 z-50 flex items-end" @click.self="close">
-      <div class="bg-white w-full rounded-t-2xl p-4 animate-slide-up">
+    <div v-if="show" class="fixed inset-0 bg-black/50 z-100 flex items-end" @click.self="close">
+      <div class="bg-white w-full rounded-t-2xl p-4 animate-slide-up z-100">
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-lg font-bold text-gray-800">选择支付方式</h3>
           <button @click="close" class="text-gray-400">
@@ -68,7 +68,7 @@
   </transition>
 
   <transition name="fade">
-    <div v-if="showPayResult" class="fixed inset-0 bg-black/80 z-50 flex items-center justify-center">
+    <div v-if="showPayResult" class="fixed inset-0 bg-black/80 z-100 flex items-center justify-center">
       <div class="text-center">
         <div class="w-20 h-20 mx-auto mb-4 rounded-full flex items-center justify-center" :class="paySuccess ? 'bg-green-100' : 'bg-red-100'">
           <svg v-if="paySuccess" class="w-12 h-12 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
